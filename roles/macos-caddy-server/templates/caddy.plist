@@ -17,7 +17,7 @@
     <key>EnvironmentVariables</key>
     <dict>
         <key>CLOUDFLARE_API_TOKEN</key>
-        <string>caddy_cloudflare_api_token</string>
+        <string>{{ caddy_cloudflare_api_token }}</string>
     </dict>
     <key>WorkingDirectory</key>
     <string>{{ ansible_env.HOME }}</string>
