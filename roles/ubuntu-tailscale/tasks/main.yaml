@@ -66,6 +66,7 @@
 
 - name: Tailscale | Join network
   vars:
+    # tailscale_auth_key: REDACTED
     tailscale_auth_key: >
       {{ hostvars['headscale.oracle-ldn.fap.no']['tailscale_auth_key'] or "" }}
   command:
