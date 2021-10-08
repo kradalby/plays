@@ -26,3 +26,9 @@ yarn_packages:
   - browser-sync
   - lua-fmt
   - prettier
+
+authorized_keys:
+  - user: root
+    state: present
+    key: >-
+      {{ lookup('file', '~/Sync/config/ssh/idevice/id_ed25519.pub') }}
