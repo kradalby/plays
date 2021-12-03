@@ -10,6 +10,8 @@ headscale_oidc_client_id: "headscale"
 headscale_oidc_client_secret: "REDACTED"
 
 tailscale: true
+tailscale_exit_node: true
+tailscale_accept_routes: true
 
 go: true
 
