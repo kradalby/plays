@@ -1,4 +1,2 @@
 [windows]
 anders ansible_host=anders-laptop
-
-[win_tailscale]
