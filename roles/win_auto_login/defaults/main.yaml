@@ -1,1 +1,2 @@
-win_auto_login: false
+---
+win_auto_login_state: unmanaged

@@ -7,4 +7,7 @@
     - win_hostname
     - win_debloat
     - win_packages
+    - win_tailscale
+    - win_tailremote
     - win_ssh
+    - win_auto_login

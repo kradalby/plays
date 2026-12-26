@@ -1,52 +1,25 @@
 ---
-- name: Windows Tailscale | Install
+- name: Detect native Tailscale installations before using Chocolatey
+  ansible.windows.win_service_info:
+    name: Tailscale
+  register: win_tailscale_service
+
+- name: Install missing Tailscale client
   chocolatey.chocolatey.win_chocolatey:
-    name:
-      - tailscale
-    state: latest
-
-- name: Windows Tailscale | Set Tailscale settings
-  ansible.windows.win_regedit:
-    path: 'HKLM:\SOFTWARE\Tailscale IPN\'
-    name: "{{ item.name }}"
-    data: "{{ item.data }}"
-    type: "{{ item.type }}"
+    name: tailscale
     state: present
-  loop:
-    - name: "UnattendedMode"
-      type: "string"
-      data: "always"
+  when: not win_tailscale_service.exists
 
-    - name: "LoginURL"
-      type: "string"
-      data: "{{ win_tailscale_login_server }}"
-  notify: Restart Tailscale
+- name: Enforce unattended mode without replacing the login or restarting our transport
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Tailscale
+    name: UnattendedMode
+    data: always
+    type: string
 
-- name: Windows Tailscale | Login with CLI
-  ansible.windows.win_command: >
-    tailscale login
-    --login-server {{ item.login_server }}
-    --auth-key {{ item.auth_key }}
-  loop: "{{ win_tailscale_logins_with_key }}"
-#
-# - name: Windows Tailscale | Firewall rule to allow VNC on port 5900
-#   community.windows.win_firewall_rule:
-#     name: "{{ item.name }}"
-#     localport: "5900"
-#     action: allow
-#     direction: in
-#     protocol: "{{ item.protocol }}"
-#     remoteip: '{{ win_allowed_networks | join(",") if win_allowed_networks|length else "any" }}'
-#     state: present
-#     enabled: true
-#     program: 'C:\Program Files\TigerTailscale\winvnc4.exe'
-#   loop:
-#     - name: TigerTailscale (TCP)
-#       protocol: tcp
-#     - name: TigerTailscale (UDP)
-#       protocol: udp
-#
-# - name: Windows Tailscale | Ensure TightVNC service
-#   ansible.windows.win_service:
-#     name: tvnserver
-#     state: absent
+- name: Start Tailscale at boot
+  ansible.windows.win_service:
+    name: Tailscale
+    start_mode: auto
+    state: started
+  when: win_tailscale_service.exists or not ansible_check_mode
