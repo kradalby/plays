@@ -1,11 +1,16 @@
 ---
-- name: Windows Sleep | Disable sleep
-  win_regedit:
-    path: 'HKLM:\\SOFTWARE\\Microsoft\\WindowsNT\\CurrentVersion\\PasswordLess\\Device'
-    name: "DevicePasswordLessBuildVersion"
-    data: "{% if win_auto_login %}0{% else %}2{% endif %}"
-    type: dword
-    state: present
-  loop:
-    - HibernatedEnabled
-    - HiberfileSizePercent
+- name: Require explicit credentials when enabling automatic login
+  ansible.builtin.assert:
+    that:
+      - win_auto_login_username | default("") | length > 0
+      - win_auto_login_password | default("") | length > 0
+  no_log: true
+  when: win_auto_login_state == "present"
+
+- name: Manage automatic login only on explicit request
+  ansible.windows.win_auto_logon:
+    state: "{{ win_auto_login_state }}"
+    username: "{{ win_auto_login_username | default(omit) }}"
+    password: "{{ win_auto_login_password | default(omit) }}"
+  no_log: true
+  when: win_auto_login_state != 'unmanaged'
