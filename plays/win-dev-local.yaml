@@ -4,7 +4,7 @@
 # for dev:
 # ansible-playbook -i 1.1.1.1, --extra-vars "hostname=windev-11" plays/win-dev-local.yaml
 - name: Setup base configuration for Windows Dev machine local
-  hosts: all
+  hosts: all:!windows
 
   vars:
     ansible_user: "kradalby"

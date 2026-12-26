@@ -1,9 +1,0 @@
----
-- name: Restart Spotifyd
-  service:
-    name: spotifyd
-    state: restarted
-
-- name: Reload SystemD
-  systemd:
-    daemon_reload: true

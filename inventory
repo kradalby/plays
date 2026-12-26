@@ -1,7 +1,4 @@
 [windows]
-# kranovo
-krawin
-# win.ntnu.fap.no
-# kontor-pc.tjoda.fap.no
-# anders-laptop.tjoda.fap.no
-# kradell.vpn.fap.no
+anders ansible_host=anders-laptop
+
+[win_tailscale]

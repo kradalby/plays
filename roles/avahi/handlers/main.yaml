@@ -1,3 +1,0 @@
----
-- name: Restart Avahi
-  service: name=avahi-daemon state=restarted

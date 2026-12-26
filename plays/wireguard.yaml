@@ -1,5 +1,0 @@
----
-- name: WireGuard
-  hosts: wireguard
-  roles:
-    - role: wireguard
