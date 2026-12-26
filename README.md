@@ -16,9 +16,6 @@ before applying changes. The bootstrap includes Windows updates, reboot
 handlers and SSH configuration. The debloat role removes Bing Search, Edge
 Game Assist, Dev Home and new Outlook for the connected user only.
 
-The dev play excludes the Windows inventory group. The Tailscale play
-targets an empty group until explicitly configured.
-
 Tack pins nixpkgs and the development tools. Ansible bundles the Windows
 and Chocolatey collections. Run `tack update` to refresh pins, then
 `nix flake check` for offline playbook syntax and formatting checks.
