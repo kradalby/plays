@@ -8,6 +8,7 @@
   chocolatey.chocolatey.win_chocolatey:
     name: tailscale
     state: present
+    force: true
   when: not win_tailscale_service.exists
 
 - name: Enforce unattended mode without replacing the login or restarting our transport
