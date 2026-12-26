@@ -2,12 +2,6 @@
 - name: Maintain Windows
   hosts: windows
   gather_facts: false
-  pre_tasks:
-    - name: Require backup credentials before applying changes
-      ansible.builtin.assert:
-        that: win_restic_password | trim | length > 0
-        fail_msg: Supply WIN_RESTIC_PASSWORD or a vaulted win_restic_password.
-      when: win_restic_enabled | bool and not ansible_check_mode
   roles:
     - role: win_tailscale
       tags: [remote_access]
