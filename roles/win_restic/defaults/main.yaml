@@ -1,6 +1,10 @@
-restic_backup_job_repos: []
-restic_backup_job_password: ""
-restic_backup_job_directories: []
-restic_backup_job_excludes: []
-restic_backup_job_cronjob: true
-restic_backup_job_base_path: "/usr/local/bin"
+---
+win_restic_enabled: false
+win_restic_initialize: false
+win_restic_time: "19:00"
+win_restic_directory: C:\Program Files\Restic Backup
+win_restic_executable: C:\ProgramData\chocolatey\bin\restic.exe
+win_restic_sources: []
+win_restic_excludes: []
+win_restic_repository: ""
+win_restic_password: "{{ lookup('ansible.builtin.env', 'WIN_RESTIC_PASSWORD') }}"
