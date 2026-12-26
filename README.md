@@ -13,7 +13,8 @@ make check
 
 `make check` runs the bootstrap in Ansible check mode. Review each role
 before applying changes. The bootstrap includes Windows updates, reboot
-handlers, SSH configuration and a legacy Windows debloat script.
+handlers and SSH configuration. The debloat role removes Bing Search, Edge
+Game Assist, Dev Home and new Outlook for the connected user only.
 
 The dev play excludes the Windows inventory group. The Tailscale play
 targets an empty group until explicitly configured.
