@@ -33,3 +33,6 @@ win_restic_sources:
   - C:\Users\Anders\Desktop
   - C:\Users\Anders\Documents
   - C:\Users\Anders\Pictures
+  - C:\Users\Anders\Dropbox
+win_restic_excludes:
+  - .dropbox.cache
