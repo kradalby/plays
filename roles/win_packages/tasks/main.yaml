@@ -15,7 +15,17 @@
   chocolatey.chocolatey.win_chocolatey:
     name: "{{ win_packages_apps }}"
     state: latest
+  # Installers can leave Windows Installer busy after Chocolatey returns.
+  register: win_packages_result
+  retries: 2
+  delay: 60
+  until: win_packages_result.rc | default(0) != 1618
   when: win_packages_apps | length > 0
+
+- name: Report a restart requested by an application installer
+  ansible.builtin.debug:
+    msg: An application update requires a restart. Restart manually when convenient.
+  when: win_packages_result.rc | default(0) == 3010
 
 - name: Report available upgrades independently of Chocolatey what-if results
   ansible.windows.win_command:
