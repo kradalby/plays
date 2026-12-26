@@ -1,52 +1,87 @@
 ---
-- name: Windows restic | Ensure no restic job
-  community.windows.win_scheduled_task:
-    name: Restic Backup
-    state: absent
+- name: Validate backup settings before touching an existing job
+  ansible.builtin.assert:
+    that:
+      - win_restic_sources is sequence and win_restic_sources is not string and win_restic_sources | length > 0
+      - win_restic_excludes is sequence and win_restic_excludes is not string
+      - win_restic_time is match('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+      - win_restic_repository is match('^rest:https?://[a-zA-Z0-9.-]+(:[0-9]+)?/[a-zA-Z0-9._/-]+/$')
+      - win_restic_directory | ansible.builtin.win_dirname == 'C:\\Program Files'
+      - win_restic_directory | ansible.builtin.win_basename is match('^[a-zA-Z0-9][a-zA-Z0-9 _-]*$')
+    fail_msg: Verify repository, backup paths and schedule before applying.
 
-- name: Windows restic | Remove restic
-  win_file:
-    path: C:\restic
-    state: absent
+- name: Install or update Restic
+  chocolatey.chocolatey.win_chocolatey:
+    name: restic
+    state: latest
+
+- name: Validate source directories and protect backup files from non-admin writes
+  ansible.windows.win_powershell:
+    path: protect.ps1
+    error_action: stop
+    parameters:
+      Directory: "{{ win_restic_directory }}"
+      Sources: "{{ win_restic_sources }}"
+      Excludes: "{{ win_restic_excludes }}"
+
+- name: Explain offline backup preview
+  ansible.builtin.debug:
+    msg: Previewing the job without connecting to the repository.
+  when: ansible_check_mode
+
+- name: Verify the repository before replacing any working configuration
+  ansible.windows.win_powershell:
+    path: repository.ps1
+    error_action: stop
+    parameters:
+      Executable: "{{ win_restic_executable }}"
+      Repository: "{{ win_restic_repository }}"
+      Initialize: "{{ win_restic_initialize | bool }}"
+    sensitive_parameters:
+      - name: Password
+        value: "{{ win_restic_password }}"
+  when: not ansible_check_mode
+
+- name: Store the verified repository password outside the task definition
+  ansible.windows.win_copy:
+    content: "{{ win_restic_password }}"
+    dest: '{{ win_restic_directory }}\password'
+  no_log: true
+  diff: false
+  when: not ansible_check_mode
+
+- name: Write literal backup paths and exclude patterns
+  ansible.windows.win_copy:
+    content: "{{ item.lines | join('\n') }}\n"
+    dest: '{{ win_restic_directory }}\{{ item.name }}'
   loop:
-    - C:\restic
-    - C:\resticVSS
+    - name: sources
+      lines: "{{ win_restic_sources }}"
+    - name: excludes
+      lines: "{{ win_restic_excludes }}"
+  loop_control:
+    label: "{{ item.name }}"
 
-- name: Windows restic | Download restic
-  win_command: >
-    git clone https://github.com/kmwoley/restic-windows-backup.git C:\restic
-  args:
-    creates: C:\restic\backup.ps1
-
-# - name: Windows restic | Clone restic scripts
-#   win_git:
-#     repo: https://github.com/kmwoley/restic-windows-backup.git
-#     dest: "C:\restic"
-#     # force: true
-#   register: restic_scripts
-
-- name: Windows restic | Ensure restic secrets
-  ansible.windows.win_template:
-    src: secrets.ps1
-    dest: 'C:\restic\secrets.ps1'
-
-- name: Windows restic | Ensure restic config
-  ansible.windows.win_template:
-    src: config.ps1
-    dest: 'C:\restic\config.ps1'
-
-- name: Windows restic | Ensure log dir
-  win_file:
-    path: C:\restic\logs
-    state: directory
-
-- name: Windows restic | Install restic job
-  win_command: >
-    powershell.exe .\install.ps1
-  args:
-    chdir: C:\restic
-
-- name: Windows restic | Ensure restic job
-  community.windows.win_scheduled_task:
+- name: Schedule daily snapshots with retries and missed-run recovery
+  ansible.windows.win_scheduled_task:
     name: Restic Backup
+    username: SYSTEM
+    logon_type: service_account
+    run_level: highest
+    actions:
+      - path: "{{ win_restic_executable }}"
+        working_directory: "{{ win_restic_directory }}"
+        arguments: >-
+          --repo "{{ win_restic_repository }}" --password-file password
+          backup --use-fs-snapshot --files-from-verbatim sources --exclude-file excludes
+    triggers:
+      - type: daily
+        start_boundary: "2000-01-01T{{ win_restic_time }}:00"
+    multiple_instances: 2
+    start_when_available: true
+    run_only_if_network_available: true
+    restart_count: 3
+    restart_interval: PT30M
+    execution_time_limit: PT8H
+    enabled: true
     state: present
