@@ -21,9 +21,15 @@ win_packages_apps:
   - git
   - microsoft-windows-terminal
   - python
-  - restic
   - rufus
   - thunderbird
   - vlc
   - vscode
   - windirstat
+
+win_restic_enabled: true
+win_restic_repository: rest:http://restic-giga.dalby.ts.net/jotta/61a62d54902a4217bdfb1fe0a9333253/
+win_restic_sources:
+  - C:\Users\Anders\Desktop
+  - C:\Users\Anders\Documents
+  - C:\Users\Anders\Pictures
