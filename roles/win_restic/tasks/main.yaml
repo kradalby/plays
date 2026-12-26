@@ -72,7 +72,8 @@
         working_directory: "{{ win_restic_directory }}"
         arguments: >-
           --repo "{{ win_restic_repository }}" --password-file password
-          --retry-lock 2h backup --use-fs-snapshot --files-from-verbatim sources --exclude-file excludes
+          --retry-lock 2h backup --use-fs-snapshot --exclude-cloud-files
+          --files-from-verbatim sources --exclude-file excludes
     triggers:
       - type: daily
         start_boundary: "2000-01-01T{{ win_restic_time }}:00"
