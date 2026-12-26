@@ -1,3 +1,23 @@
 # plays
 
-Ansible playbooks
+Windows maintenance for one laptop. Run from the repository root.
+The inventory alias `anders` uses Tailscale DNS and PowerShell over SSH.
+Verify the host key independently before the first connection.
+
+```sh
+nix develop
+make syntax
+make ping
+make check
+```
+
+`make check` runs the bootstrap in Ansible check mode. Review each role
+before applying changes. The bootstrap includes Windows updates, reboot
+handlers, SSH configuration and a legacy Windows debloat script.
+
+The dev play excludes the Windows inventory group. The Tailscale play
+targets an empty group until explicitly configured.
+
+Tack pins nixpkgs and the development tools. Ansible bundles the Windows
+and Chocolatey collections. Run `tack update` to refresh pins, then
+`nix flake check` for offline playbook syntax and formatting checks.

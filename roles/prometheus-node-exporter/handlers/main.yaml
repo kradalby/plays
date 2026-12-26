@@ -1,3 +1,0 @@
----
-- name: restart node_exporter
-  service: name=prometheus-node-exporter state=restarted
