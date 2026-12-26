@@ -1,25 +1,31 @@
 ---
-- name: Windows SSH | Install SSHd config
-  ansible.windows.win_template:
-    src: sshd_config
-    dest: 'C:\ProgramData\ssh\sshd_config'
-    newline_sequence: '\n'
-    backup: true
-  notify: Restart SSH
+- name: Keep OpenSSH running at boot
+  ansible.windows.win_service:
+    name: sshd
+    start_mode: auto
+    state: started
 
-- name: Windows SSH | Firewall rule to allow SSH on port 22
-  community.windows.win_firewall_rule:
-    name: "OpenSSH SSH Server (sshd)"
-    description: "Inbound rule for OpenSSH SSH Server (sshd)"
+- name: Check the effective login policy without rewriting a working SSH configuration
+  ansible.windows.win_powershell:
+    error_action: stop
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $Ansible.Changed = $false
+      $config = & "$env:SystemRoot\System32\OpenSSH\sshd.exe" -T
+      if ($LASTEXITCODE -ne 0 -or $config -notcontains 'passwordauthentication no' -or
+          $config -notcontains 'pubkeyauthentication yes') {
+          throw 'Verify sshd configuration and key-only access locally before continuing.'
+      }
+
+- name: Restrict the Windows OpenSSH rule to the tailnet
+  ansible.windows.win_firewall_rule:
+    name: OpenSSH SSH Server (sshd)
     localport: "22"
+    program: '%SystemRoot%\system32\OpenSSH\sshd.exe'
+    protocol: tcp
     action: allow
     direction: in
-    protocol: tcp
-    remoteip: '{{ win_allowed_networks | join(",") if win_allowed_networks|length else "any" }}'
-    state: present
+    remoteip: 100.64.0.0/10,fd7a:115c:a1e0::/48
     enabled: true
-    program: '%SystemRoot%\system32\OpenSSH\sshd.exe'
-# - name: Windows SSH | Enable ssh agent forwarding
-#   ansible.windows.win_service:
-#     name: ssh-agent
-#     state: started
+    state: present

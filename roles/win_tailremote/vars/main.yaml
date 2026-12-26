@@ -1,0 +1,2 @@
+---
+win_tailremote_asset: "TailRemote-{{ win_tailremote_version }}-windows-x64-setup.exe"
