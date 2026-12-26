@@ -64,7 +64,11 @@ Later runs reuse the local password file. SYSTEM and Administrators control
 the dedicated `win_restic_directory` under `C:\Program Files`.
 
 Set `win_restic_sources`, `win_restic_excludes` and `win_restic_time` in
-inventory. The default job runs daily at 19:00 local time. It uses Windows
+inventory. Restic skips online-only files across all sources. Anders also
+excludes `.dropbox.cache`. Mark Dropbox files available offline to include
+them in the next backup.
+
+The default job runs daily at 19:00 local time. It uses Windows
 volume snapshots, catches missed starts and retries failures three times at
 30-minute intervals. The laptop has no prune permission.
 
