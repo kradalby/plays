@@ -3,6 +3,7 @@
   hosts: windows
   gather_facts: false
   roles:
+    - win_consumer_esu
     - win_update
     - win_hostname
     - win_debloat

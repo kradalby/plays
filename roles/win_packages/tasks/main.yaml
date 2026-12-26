@@ -16,3 +16,24 @@
     name: "{{ win_packages_apps }}"
     state: latest
   when: win_packages_apps | length > 0
+
+- name: Report available upgrades independently of Chocolatey what-if results
+  ansible.windows.win_command:
+    argv:
+      - choco.exe
+      - outdated
+      - --limit-output
+      - --execution-timeout=60
+  register: win_packages_outdated
+  check_mode: false
+  changed_when: false
+  when: ansible_check_mode
+
+- name: List managed packages with newer catalog versions
+  ansible.builtin.debug:
+    msg: "{{ item }}"
+  loop: "{{ win_packages_outdated.stdout_lines | default([]) }}"
+  when:
+    - ansible_check_mode
+    - item.split('|') | length == 4
+    - item.split('|')[0] | lower in win_packages_apps + ['chocolatey', 'git.install', 'restic']
