@@ -1,7 +1,11 @@
 ---
-- name: Windows Hostname | Set hostname
+- name: Set the Windows computer name
   ansible.windows.win_hostname:
     name: "{{ hostname }}"
-  register: resp
-  changed_when: resp.reboot_required
-  notify: Reboot Windows
+  register: win_hostname_result
+  notify: Restart Windows after rename
+
+- name: Report pending hostname change
+  ansible.builtin.debug:
+    msg: Windows requires a restart to finish renaming this computer to {{ hostname }}.
+  when: win_hostname_result.reboot_required
