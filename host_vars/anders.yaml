@@ -4,6 +4,13 @@ ansible_shell_type: powershell
 
 hostname: anders-laptop
 
+win_consumer_esu_mode: audit
+win_debloat_apps:
+  - Microsoft.BingSearch
+  - Microsoft.Edge.GameAssist
+  - Microsoft.Windows.DevHome
+  - Microsoft.OutlookForWindows
+
 win_packages_apps:
   - 7zip.install
   - adobereader
