@@ -3,9 +3,6 @@ ansible_user: "anders"
 ansible_shell_type: powershell
 
 hostname: anders-laptop
-win_vnc_password_hex: '{{ lookup("env", "WIN_VNC_PASSWORD_HEX") }}'
-
-exporter: false
 
 win_packages_apps:
   - 7zip.install
@@ -23,11 +20,3 @@ win_packages_apps:
   - vlc
   - vscode
   - windirstat
-
-restic_config: "{{ lookup('file', '~/Sync/config/restic.yaml') | from_yaml }}"
-restic_host_config: "{{ restic_config['anders-laptop.tjoda.fap.no'] }}"
-
-restic_backup_job: true
-restic_backup_job_repos: "{{ restic_host_config.repos }}"
-restic_backup_job_password: "{{ restic_host_config.password }}"
-restic_backup_job_directories: "{{ restic_host_config.directories }}"
