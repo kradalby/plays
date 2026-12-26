@@ -1,5 +1,0 @@
----
-- name: libvirt VM host
-  hosts: libvirt
-  roles:
-    - role: ubuntu-libvirt

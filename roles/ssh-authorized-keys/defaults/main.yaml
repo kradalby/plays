@@ -1,6 +1,0 @@
-authorized_keys: []
-# - user:
-#   state: present
-#   key:
-
-global_authorized_keys: []
