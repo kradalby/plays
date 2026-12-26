@@ -1,11 +1,13 @@
 ---
-- name: Remove unwanted apps for the current Windows user
+- name: Require exact package names before removing any apps
+  ansible.builtin.assert:
+    that:
+      - win_debloat_apps is sequence and win_debloat_apps is not string
+      - win_debloat_apps | reject('match', '^[a-zA-Z0-9][a-zA-Z0-9.-]+$') | list | length == 0
+
+- name: Remove selected apps for the current Windows user
   ansible.windows.win_package:
     provider: msix
     product_id: "{{ item }}"
     state: absent
-  loop:
-    - Microsoft.BingSearch
-    - Microsoft.Edge.GameAssist
-    - Microsoft.Windows.DevHome
-    - Microsoft.OutlookForWindows
+  loop: "{{ win_debloat_apps | unique }}"
