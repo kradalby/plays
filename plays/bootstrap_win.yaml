@@ -9,14 +9,17 @@
         fail_msg: Supply WIN_RESTIC_PASSWORD or a vaulted win_restic_password.
       when: win_restic_enabled | bool and not ansible_check_mode
   roles:
+    - role: win_tailscale
+      tags: [remote_access]
+    - role: win_tailremote
+      tags: [remote_access]
+    - role: win_ssh
+      tags: [remote_access]
     - win_consumer_esu
     - win_update
     - win_hostname
     - win_debloat
     - win_packages
-    - win_tailscale
-    - win_tailremote
-    - win_ssh
     - win_auto_login
     - role: win_restic
       when: win_restic_enabled | bool

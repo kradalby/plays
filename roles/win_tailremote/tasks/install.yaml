@@ -1,0 +1,38 @@
+---
+- name: Find the latest stable TailRemote release
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/LewisOrton/tailremote/releases/latest
+    timeout: 20
+  delegate_to: localhost
+  check_mode: false
+  register: win_tailremote_release
+  retries: 2
+  delay: 3
+
+- name: Select the versioned Windows installer
+  ansible.builtin.set_fact:
+    win_tailremote_version: "{{ win_tailremote_release.json.tag_name | regex_replace('^v', '') }}"
+
+- name: Require a single release asset with a SHA-256 digest
+  vars:
+    assets: "{{ win_tailremote_release.json.assets | selectattr('name', 'equalto', win_tailremote_asset) | list }}"
+  ansible.builtin.assert:
+    that:
+      - win_tailremote_version is match('^[0-9]+[.][0-9]+[.][0-9]+$')
+      - assets | length == 1
+      - assets[0].digest is match('^sha256:[a-f0-9]{64}$')
+
+- name: Install or upgrade signed TailRemote with boot service
+  vars:
+    asset: "{{ win_tailremote_release.json.assets | selectattr('name', 'equalto', win_tailremote_asset) | first }}"
+  ansible.windows.win_package:
+    path: "https://github.com/LewisOrton/tailremote/releases/download/v{{ win_tailremote_version }}/{{ win_tailremote_asset }}"
+    arguments: /VERYSILENT --remote-unlock
+    checksum: "{{ asset.digest.split(':')[1] }}"
+    checksum_algorithm: sha256
+    verify_signature: true
+    provider: registry
+    state: present
+  when: >-
+    not win_tailremote_service.exists or
+    win_tailremote_installed.value | default('0') is version(win_tailremote_version, '<')
