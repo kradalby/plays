@@ -22,5 +22,6 @@ Tack pins nixpkgs and the development tools. Ansible bundles the Windows
 and Chocolatey collections. Run `tack update` to refresh pins, then
 `nix flake check` for offline playbook syntax and formatting checks.
 
-Windows Update reports pending restarts. To allow automatic restarts during
-an update run, pass `-e win_update_reboot=true` to `ansible-playbook`.
+Windows Update and computer renames report pending restarts. Both leave
+restarts to the user by default. Pass `-e win_update_reboot=true` to
+`ansible-playbook` to allow automatic restarts for both roles.
