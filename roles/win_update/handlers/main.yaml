@@ -1,3 +1,4 @@
 ---
 - name: Reboot Windows
-  win_reboot:
+  ansible.windows.win_reboot:
+  when: win_update_reboot | default(false) | bool
