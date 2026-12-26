@@ -1,91 +1,18 @@
 ---
-- name: Windows Packages | Remove unwanted choco packages
+- name: Update Chocolatey before managing applications
   chocolatey.chocolatey.win_chocolatey:
-    name:
-      - tightvnc
-    state: absent
+    name: chocolatey
+    state: latest
 
-- name: Windows Packages | Remove unwanted other packages
-  win_package:
-    product_id: "{{ item }}"
-    state: absent
-  loop:
-    - "{AC76BA86-0804-1033-1959-001824369436}"
-    - "{AC76BA86-7AD7-1044-7B44-AC0F074E4100}"
-    - "{26A24AE4-039D-4CA4-87B4-2F86416029FF}"
-
-- name: install git with params
-  win_chocolatey:
+- name: Configure Git for Windows
+  chocolatey.chocolatey.win_chocolatey:
     name: git.install
+    package_params: /GitAndUnixToolsOnPath /WindowsTerminal /NoAutoCrlf /NoGitLfs
     state: latest
-    choco_args:
-      - --package-parameters-sensitive "/GitAndUnixToolsOnPath /WindowsTerminal /NoAutoCrlf /NoGitLfs"
+  when: "'git' in win_packages_apps"
 
-- name: install neovim with params
-  win_chocolatey:
-    name: neovim
-    state: latest
-    choco_args:
-      - --params "/NeovimOnPathForAll"
-
-- name: Windows Packages | Install packages
-  # become: true
-  # become_method: runas
-  # become_user: administrator
+- name: Install or update selected applications
   chocolatey.chocolatey.win_chocolatey:
-    name: "{{ choco_packages_base + choco_packages }}"
+    name: "{{ win_packages_apps }}"
     state: latest
-
-- name: Windows Packages | Install additional packages with privileges
-  # become: true
-  # become_method: runas
-  # become_user: administrator
-  chocolatey.chocolatey.win_chocolatey:
-    name: "{{ choco_packages_priv_base + choco_packages_priv }}"
-    state: latest
-
-- name: Windows Packages | Prevent applications from starting automatically
-  win_regedit:
-    path: 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-    name: "{{ item }}"
-    state: absent
-  loop:
-    - Steam
-    - OneDriveSetup
-    - Spotify
-
-- name: Windows Packages | Cleanup Public Desktop
-  win_file:
-    path: 'C:\Users\Public\Desktop\{{ item }}'
-    state: absent
-  loop:
-    - "gVim 8.2.lnk"
-    - "gVim Easy 8.2.lnk"
-    - "gVim Read only 8.2.lnk"
-    - "Firefox.lnk"
-    - "Visual Studio Code.lnk"
-    - "WinDirStat.lnk"
-    - "Vivaldi.lnk"
-    - "Microsoft Edge.lnk"
-    - "Steam.lnk"
-    - "PuTTY.lnk"
-    - "Barrier.lnk"
-    - "Spotify.lnk"
-
-- name: Windows Packages | Cleanup user Desktop
-  win_file:
-    path: '{{ ansible_env.HOME }}\Desktop\{{ item }}'
-    state: absent
-  loop:
-    - "gVim 8.2.lnk"
-    - "gVim Easy 8.2.lnk"
-    - "gVim Read only 8.2.lnk"
-    - "Firefox.lnk"
-    - "Visual Studio Code.lnk"
-    - "WinDirStat.lnk"
-    - "Vivaldi.lnk"
-    - "Microsoft Edge.lnk"
-    - "Steam.lnk"
-    - "PuTTY.lnk"
-    - "Barrier.lnk"
-    - "Spotify.lnk"
+  when: win_packages_apps | length > 0

@@ -1,4 +1,2 @@
-choco_packages_base: []
-choco_packages: []
-choco_packages_priv: []
-choco_packages_priv_base: []
+---
+win_packages_apps: []

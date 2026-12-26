@@ -10,7 +10,9 @@
     ansible_user: "kradalby"
     ansible_shell_type: powershell
 
-    choco_packages:
+    win_packages_apps:
+      - git
+      - neovim
       - golang
       - github-desktop
       # - microsoft-windows-terminal
