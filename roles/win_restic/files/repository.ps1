@@ -1,9 +1,24 @@
-param([string]$Executable, [string]$Repository, [SecureString]$Password, [bool]$Initialize)
+[CmdletBinding(SupportsShouldProcess)]
+param([string]$Executable, [string]$Repository, [string]$PasswordFile, [SecureString]$Password, [bool]$Initialize)
 $Ansible.Changed = $false
+if ($Ansible.CheckMode) {
+    if (!(Test-Path -LiteralPath $PasswordFile -PathType Leaf)) {
+        $Ansible.Changed = $true
+        $Ansible.Result = 'First apply requires WIN_RESTIC_PASSWORD or a vaulted win_restic_password'
+    }
+    return
+}
+Remove-Item Env:\RESTIC_PASSWORD, Env:\RESTIC_PASSWORD_FILE, Env:\RESTIC_PASSWORD_COMMAND -ErrorAction SilentlyContinue
 try {
-    $env:RESTIC_PASSWORD = [Net.NetworkCredential]::new('', $Password).Password
-    if ($env:RESTIC_PASSWORD -match '[\r\n]' -or !$env:RESTIC_PASSWORD.Trim()) {
-        throw 'Restic needs a non-empty single-line password'
+    if ($null -ne $Password) {
+        $env:RESTIC_PASSWORD = [Net.NetworkCredential]::new('', $Password).Password
+        if ($env:RESTIC_PASSWORD -match '[\r\n]' -or !$env:RESTIC_PASSWORD.Trim()) {
+            throw 'Restic needs a non-empty single-line password'
+        }
+    } elseif (Test-Path -LiteralPath $PasswordFile -PathType Leaf) {
+        $env:RESTIC_PASSWORD_FILE = $PasswordFile
+    } else {
+        throw 'Supply WIN_RESTIC_PASSWORD or a vaulted win_restic_password for initial setup or recovery'
     }
     # An authentication or network failure must never trigger initialization.
     if ($Initialize) {
@@ -19,5 +34,5 @@ try {
     & $Executable --repo $Repository --no-lock cat config | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Unable to open the Restic repository' }
 } finally {
-    Remove-Item Env:\RESTIC_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Item Env:\RESTIC_PASSWORD, Env:\RESTIC_PASSWORD_FILE -ErrorAction SilentlyContinue
 }

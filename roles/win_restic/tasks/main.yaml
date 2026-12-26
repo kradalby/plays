@@ -24,11 +24,6 @@
       Sources: "{{ win_restic_sources }}"
       Excludes: "{{ win_restic_excludes }}"
 
-- name: Explain offline backup preview
-  ansible.builtin.debug:
-    msg: Previewing the job without connecting to the repository.
-  when: ansible_check_mode
-
 - name: Verify the repository before replacing any working configuration
   ansible.windows.win_powershell:
     path: repository.ps1
@@ -36,11 +31,15 @@
     parameters:
       Executable: "{{ win_restic_executable }}"
       Repository: "{{ win_restic_repository }}"
+      PasswordFile: '{{ win_restic_directory }}\password'
       Initialize: "{{ win_restic_initialize | bool }}"
-    sensitive_parameters:
-      - name: Password
-        value: "{{ win_restic_password }}"
-  when: not ansible_check_mode
+    sensitive_parameters: "{{ [{'name': 'Password', 'value': win_restic_password}] if not ansible_check_mode and win_restic_password else [] }}"
+  register: win_restic_access
+
+- name: Report missing backup credentials without contacting the repository
+  ansible.builtin.debug:
+    msg: "{{ win_restic_access.result }}"
+  when: ansible_check_mode and win_restic_access.changed
 
 - name: Store the verified repository password outside the task definition
   ansible.windows.win_copy:
@@ -48,7 +47,7 @@
     dest: '{{ win_restic_directory }}\password'
   no_log: true
   diff: false
-  when: not ansible_check_mode
+  when: not ansible_check_mode and win_restic_password | length > 0
 
 - name: Write literal backup paths and exclude patterns
   ansible.windows.win_copy:
@@ -73,7 +72,7 @@
         working_directory: "{{ win_restic_directory }}"
         arguments: >-
           --repo "{{ win_restic_repository }}" --password-file password
-          backup --use-fs-snapshot --files-from-verbatim sources --exclude-file excludes
+          --retry-lock 2h backup --use-fs-snapshot --files-from-verbatim sources --exclude-file excludes
     triggers:
       - type: daily
         start_boundary: "2000-01-01T{{ win_restic_time }}:00"
