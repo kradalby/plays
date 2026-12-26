@@ -1,10 +1,14 @@
 ---
-- name: Windows Update | Install all updates
-  win_updates:
+- name: Install security updates, critical updates and rollups
+  ansible.windows.win_updates:
     category_names:
       - SecurityUpdates
       - CriticalUpdates
       - UpdateRollups
-  register: resp
-  changed_when: resp.reboot_required
-  notify: Reboot Windows
+    reboot: "{{ win_update_reboot | default(false) | bool }}"
+  register: win_update_result
+
+- name: Report pending Windows Update reboot
+  ansible.builtin.debug:
+    msg: Windows Update requires a reboot. Restart manually when convenient.
+  when: win_update_result.reboot_required
