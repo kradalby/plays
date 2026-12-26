@@ -1,5 +1,0 @@
----
-- name: Install PostgreSQL
-  hosts: postgres
-  roles:
-    - role: roles/postgres

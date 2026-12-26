@@ -1,8 +1,10 @@
-upgrade:
-	ansible-playbook upgrade.yaml -i inventory
-
-boot:
-	ansible-playbook bootstrap.yaml -i inventory
+.PHONY: ping check syntax
 
 ping:
-	ansible all -m ping -i inventory
+	ansible anders -m ansible.windows.win_ping
+
+check:
+	ansible-playbook --check --limit anders plays/bootstrap_win.yaml
+
+syntax:
+	ansible-playbook --syntax-check plays/*.yaml
