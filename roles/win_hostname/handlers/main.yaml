@@ -1,3 +1,7 @@
 ---
-- name: Restart Windows
-  win_reboot:
+- name: Restart Windows after rename
+  ansible.windows.win_reboot:
+  when:
+    - win_hostname_result.reboot_required
+    - win_update_reboot | default(false) | bool
+    - not ansible_check_mode
