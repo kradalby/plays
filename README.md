@@ -26,3 +26,7 @@ and Chocolatey collections. Run `tack update` to refresh pins, then
 Windows Update and computer renames report pending restarts. Both leave
 restarts to the user by default. Pass `-e win_update_reboot=true` to
 `ansible-playbook` to allow automatic restarts for both roles.
+
+The package role updates Chocolatey first, then maintains the apps in
+`win_packages_apps` in `host_vars/anders.yaml`. Removing a name from this
+list leaves the app installed.
