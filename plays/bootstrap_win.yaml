@@ -17,3 +17,6 @@
     - win_auto_login
     - role: win_restic
       when: win_restic_enabled | bool
+    - role: win_icloud_passwords
+      when: win_icloud_passwords_enabled | default(false) | bool
+      tags: [icloud_passwords]
