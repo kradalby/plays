@@ -5,6 +5,7 @@ ansible_shell_type: powershell
 hostname: anders-laptop
 
 win_consumer_esu_mode: audit
+win_icloud_passwords_enabled: true
 win_debloat_apps:
   - Microsoft.BingSearch
   - Microsoft.Edge.GameAssist

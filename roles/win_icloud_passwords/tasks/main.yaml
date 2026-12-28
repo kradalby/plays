@@ -1,0 +1,5 @@
+---
+- name: Install iCloud for Windows including iCloud Passwords for the connected user
+  ansible.windows.win_powershell:
+    path: install.ps1
+    error_action: stop
