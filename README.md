@@ -39,6 +39,12 @@ exact package names for the connected user. Chocolatey updates itself
 before managing selected apps. Dropping an app from `win_packages_apps`
 leaves it installed. Automatic login stays unmanaged by default.
 
+Set `win_icloud_passwords_enabled: true` to install iCloud for Windows
+for the connected user. Run only this role with `--tags icloud_passwords`.
+WinGet accepts the Microsoft Store source and package agreements during
+installation. Store updates maintain iCloud. Sign in locally and
+[enable Passwords & Keychain](https://support.apple.com/guide/icloud-windows/icw2babf5e03/icloud).
+
 Windows Update covers critical updates, security updates and rollups.
 Updates and renames report pending restarts. Allow restarts for both with
 `-e win_update_reboot=true`.
