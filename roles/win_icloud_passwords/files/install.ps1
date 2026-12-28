@@ -3,10 +3,11 @@ param()
 
 function Test-ICloudPasswords {
     $app = Get-AppxPackage -Name AppleInc.iCloud
-    if (!$app) { return $false }
-    # Apple first bundled the standalone Passwords app in iCloud 12.5.
-    return ($app.PackageFamilyName -eq 'AppleInc.iCloud_nzyj5cx40ttqa' -and
-        $app.Status -eq 'Ok' -and [version]$app.Version -ge [version]'12.5.0.0')
+    if (!$app -or $app.PackageFamilyName -ne 'AppleInc.iCloud_nzyj5cx40ttqa' -or $app.Status -ne 'Ok') {
+        return $false
+    }
+    $manifest = $app | Get-AppxPackageManifest
+    return ($manifest.Package.Applications.Application.Id -contains 'iCloudPasswords')
 }
 
 $Ansible.Changed = !(Test-ICloudPasswords)
