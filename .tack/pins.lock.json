@@ -2,7 +2,9 @@
   "$declared": {
     "flake-utils": "github:numtide/flake-utils",
     "kranix": "github:kradalby/kranix",
-    "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable"
+    "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
+    "pester": "https://www.powershellgallery.com/api/v2/package/Pester/{version}",
+    "psscriptanalyzer": "https://github.com/PowerShell/PSScriptAnalyzer/releases/download/{version}/PSScriptAnalyzer.{version}.nupkg"
   },
   "flake-utils": {
     "type": "github",
@@ -30,5 +32,21 @@
     "narHash": "sha256-3JbMOm22c9+edqJPdHHyrNy2zn7h1H2W5NJuYBT8C/M=",
     "lastModified": 1798117420,
     "public": true
+  },
+  "pester": {
+    "type": "fixed",
+    "url": "https://www.powershellgallery.com/api/v2/package/Pester/6.3.0",
+    "sha256": "sha256-y2CXKs6UfG9Mo3tNMv75G0m/wxe8Omb933TUGT/Co6I=",
+    "unpack": "file",
+    "tag": "6.3.0",
+    "version": "6.3.0"
+  },
+  "psscriptanalyzer": {
+    "type": "fixed",
+    "url": "https://github.com/PowerShell/PSScriptAnalyzer/releases/download/1.25.0/PSScriptAnalyzer.1.25.0.nupkg",
+    "sha256": "sha256-FOY0yCjrmO+59AspGLqQ8TntXszfZjoqdHc22ZaZXWA=",
+    "unpack": "file",
+    "tag": "1.25.0",
+    "version": "1.25.0"
   }
 }
