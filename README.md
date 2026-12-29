@@ -20,6 +20,10 @@ and Chocolatey collections. Run `tack update` to refresh pins, then
 `nix flake check`. Every check runs offline and never contacts the laptop.
 Run `prek install` once to check each commit.
 
+`tests/play` runs the whole play with stubbed Windows modules.
+`tests/powershell` runs the role scripts with fake Windows commands. Neither
+proves behaviour on Windows, so preview with `make check` before applying.
+
 ## Remote access
 
 Run only these roles with `--tags remote_access`. Add `--check` to preview.

@@ -1,2 +1,3 @@
 ---
 win_tailremote_asset: "TailRemote-{{ win_tailremote_version }}-windows-x64-setup.exe"
+win_tailremote_release_url: https://api.github.com/repos/LewisOrton/tailremote/releases/latest

@@ -1,3 +1,4 @@
 .direnv/
 .ansible/
 result
+__pycache__/
