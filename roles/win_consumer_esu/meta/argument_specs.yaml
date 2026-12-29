@@ -1,0 +1,10 @@
+---
+argument_specs:
+  main:
+    short_description: Check or request Windows 10 Extended Security Updates
+    options:
+      win_consumer_esu_mode:
+        type: str
+        default: disabled
+        choices: [disabled, audit, enroll]
+        description: Report enrollment, request it, or do nothing.

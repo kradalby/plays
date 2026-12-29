@@ -1,0 +1,10 @@
+---
+argument_specs:
+  main:
+    short_description: Install and update Chocolatey packages
+    options:
+      win_packages_apps:
+        type: list
+        elements: str
+        default: []
+        description: Chocolatey package names.

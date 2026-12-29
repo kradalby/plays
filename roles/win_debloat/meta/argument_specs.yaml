@@ -1,0 +1,10 @@
+---
+argument_specs:
+  main:
+    short_description: Remove apps for the connected user
+    options:
+      win_debloat_apps:
+        type: list
+        elements: str
+        default: []
+        description: Exact package names to remove.

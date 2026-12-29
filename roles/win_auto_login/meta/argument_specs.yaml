@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Manage automatic login
+    options:
+      win_auto_login_state:
+        type: str
+        default: unmanaged
+        choices: [unmanaged, present, absent]
+        description: Leave automatic login alone, turn it on, or turn it off.
+      win_auto_login_username:
+        type: str
+        description: Required when the state is present.
+      win_auto_login_password:
+        type: str
+        no_log: true
+        description: Required when the state is present.
