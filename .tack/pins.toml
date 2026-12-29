@@ -19,3 +19,17 @@ url = "gh:numtide/flake-utils"
 
 [inputs.kranix]
 url = "kra:kranix"
+
+[inputs.psscriptanalyzer]
+url = "https://github.com/PowerShell/PSScriptAnalyzer/releases/download/{version}/PSScriptAnalyzer.{version}.nupkg"
+type = "fixed"
+unpack = "file"
+tag = "{version}"
+tags_from = "gh:PowerShell/PSScriptAnalyzer"
+
+[inputs.pester]
+url = "https://www.powershellgallery.com/api/v2/package/Pester/{version}"
+type = "fixed"
+unpack = "file"
+tag = "{version}"
+tags_from = "gh:pester/Pester"
