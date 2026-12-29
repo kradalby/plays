@@ -1,0 +1,8 @@
+---
+rules:
+    unpinned-uses:
+        config:
+            policies:
+                # The shared workflow follows main, so a fix there reaches every repo.
+                kradalby/kranix/*: any
+                "*": ref-pin

@@ -24,6 +24,22 @@
           treefmtExtra.settings.global.excludes = [ ".tack/*" ];
         };
         formatter = kn.formatter common;
+        check =
+          name: tools: script:
+          pkgs.runCommand "plays-${name}"
+            {
+              nativeBuildInputs = tools;
+              # One CI runner builds all of these.
+              meta.hestia.group = "small";
+            }
+            ''
+              export HOME=$TMPDIR
+              cp -r ${./.} source
+              chmod -R u+w source
+              cd source
+              ${script}
+              touch "$out"
+            '';
       in
       {
         inherit formatter;
@@ -33,26 +49,28 @@
             [
               ansible
               ansible-lint
+              gitleaks
               prek
               gnumake
+              yamllint
             ]
             ++ [ formatter ];
         };
-        checks.formatting = pkgs.runCommand "plays-formatting" { nativeBuildInputs = [ formatter ]; } ''
-          export HOME=$TMPDIR
-          cp -r ${./.} source
-          chmod -R u+w source
-          cd source
-          treefmt --ci --walk=filesystem
-          touch "$out"
-        '';
-        checks.syntax = pkgs.runCommand "plays-syntax" { nativeBuildInputs = [ pkgs.ansible ]; } ''
-          export HOME=$TMPDIR
-          cd ${./.}
-          ansible-playbook --syntax-check plays/*.yaml
-          test "$(ansible windows --list-hosts | tail -n +2 | xargs)" = anders
-          touch "$out"
-        '';
+        checks = {
+          formatting = check "formatting" [ formatter ] "treefmt --ci --walk=filesystem";
+          syntax = check "syntax" [ pkgs.ansible ] ''
+            ansible-playbook --syntax-check plays/*.yaml
+            test "$(ansible windows --list-hosts | tail -n +2 | xargs)" = anders
+          '';
+          ansible-lint = check "ansible-lint" [ pkgs.ansible pkgs.ansible-lint ] "ansible-lint";
+          yamllint = check "yamllint" [ pkgs.yamllint ] "yamllint --strict .";
+          # The sandbox has no Git history. The commit hook covers new commits.
+          secrets = check "secrets" [ pkgs.gitleaks ] "gitleaks dir --no-banner --redact .";
+          workflows = check "workflows" [ pkgs.actionlint pkgs.zizmor ] ''
+            actionlint .github/workflows/*.yml
+            zizmor --offline --config .github/zizmor.yml .github
+          '';
+        };
       }
     );
 }
