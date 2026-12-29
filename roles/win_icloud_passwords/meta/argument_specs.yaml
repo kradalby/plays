@@ -1,0 +1,5 @@
+---
+argument_specs:
+  main:
+    short_description: Install iCloud for Windows for the connected user
+    options: {}

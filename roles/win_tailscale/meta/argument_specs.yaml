@@ -1,0 +1,5 @@
+---
+argument_specs:
+  main:
+    short_description: Keep Tailscale running at boot in unattended mode
+    options: {}

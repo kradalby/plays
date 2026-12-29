@@ -1,0 +1,5 @@
+---
+argument_specs:
+  main:
+    short_description: Keep OpenSSH reachable from the tailnet only
+    options: {}

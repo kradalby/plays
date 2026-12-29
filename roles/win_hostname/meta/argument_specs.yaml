@@ -1,0 +1,13 @@
+---
+argument_specs:
+  main:
+    short_description: Set the Windows computer name
+    options:
+      hostname:
+        type: str
+        required: true
+        description: Computer name.
+      win_update_reboot:
+        type: bool
+        default: false
+        description: Restart Windows when an update or rename needs it.

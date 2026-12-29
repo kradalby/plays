@@ -1,0 +1,43 @@
+---
+argument_specs:
+  main:
+    short_description: Schedule daily Restic backups
+    options:
+      win_restic_enabled:
+        type: bool
+        default: false
+        description: The play includes this role only when true.
+      win_restic_initialize:
+        type: bool
+        default: false
+        description: Create the repository when the server reports none.
+      win_restic_time:
+        type: str
+        default: "19:00"
+        description: Local start time as HH:MM.
+      win_restic_directory:
+        type: str
+        default: C:\Program Files\Restic Backup
+        description: Dedicated configuration directory under C:\Program Files.
+      win_restic_executable:
+        type: str
+        default: C:\ProgramData\chocolatey\bin\restic.exe
+        description: Path to restic.exe.
+      win_restic_sources:
+        type: list
+        elements: str
+        default: []
+        description: Local directories to back up. At least one.
+      win_restic_excludes:
+        type: list
+        elements: str
+        default: []
+        description: Restic exclude patterns.
+      win_restic_repository:
+        type: str
+        required: true
+        description: Restic REST server URL that ends in a slash.
+      win_restic_password:
+        type: str
+        no_log: true
+        description: Repository password. Needed on first apply or repair.
