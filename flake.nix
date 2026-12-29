@@ -55,6 +55,11 @@
               yamllint
             ]
             ++ [ formatter ];
+          # A personal ansible.cfg would replace ours and its strict host key check.
+          shellHook = ''
+            export ANSIBLE_CONFIG="$(git rev-parse --show-toplevel)/ansible.cfg"
+            unset ANSIBLE_HOST_KEY_CHECKING
+          '';
         };
         checks = {
           formatting = check "formatting" [ formatter ] "treefmt --ci --walk=filesystem";
