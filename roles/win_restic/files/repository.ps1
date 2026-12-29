@@ -1,4 +1,5 @@
 [CmdletBinding(SupportsShouldProcess)]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPlainTextForPassword', 'PasswordFile', Justification = 'A path, not the password')]
 param([string]$Executable, [string]$Repository, [string]$PasswordFile, [SecureString]$Password, [bool]$Initialize)
 $Ansible.Changed = $false
 if ($Ansible.CheckMode) {
