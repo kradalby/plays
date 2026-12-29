@@ -1,3 +1,4 @@
+---
 # Run with prek (https://github.com/j178/prek) or pre-commit.
 # Install the git hook once:  prek install
 repos:
@@ -20,5 +21,23 @@ repos:
       - id: treefmt
         name: treefmt
         entry: treefmt --fail-on-change
+        language: system
+        pass_filenames: false
+
+      - id: ansible-lint
+        name: ansible-lint
+        entry: ansible-lint
+        language: system
+        pass_filenames: false
+
+      - id: yamllint
+        name: yamllint
+        entry: yamllint --strict .
+        language: system
+        pass_filenames: false
+
+      - id: gitleaks
+        name: gitleaks
+        entry: gitleaks git --pre-commit --staged --no-banner --redact
         language: system
         pass_filenames: false

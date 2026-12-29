@@ -17,7 +17,8 @@ needs local access to restore connectivity first.
 
 Tack pins nixpkgs and the development tools. Ansible bundles the Windows
 and Chocolatey collections. Run `tack update` to refresh pins, then
-`nix flake check` for offline syntax, inventory and formatting checks.
+`nix flake check`. Every check runs offline and never contacts the laptop.
+Run `prek install` once to check each commit.
 
 ## Remote access
 

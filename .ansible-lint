@@ -1,0 +1,14 @@
+---
+profile: production
+offline: true
+strict: true
+# Empty, so experimental rules fail too.
+warn_list: []
+# Every opt-in rule except only-builtins, which forbids the Windows collections.
+enable_list:
+  - empty-string-compare
+  - galaxy-version-incorrect
+  - jinja-template-extension
+  - no-log-password
+  - no-prompting
+  - no-same-owner
