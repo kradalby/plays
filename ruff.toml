@@ -1,0 +1,6 @@
+line-length = 100
+
+[lint]
+extend-select = ["ANN", "B", "I", "SIM", "UP"]
+# Ansible and test variables hold any type.
+ignore = ["ANN401"]

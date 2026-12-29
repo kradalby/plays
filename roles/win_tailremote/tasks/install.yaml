@@ -1,7 +1,7 @@
 ---
 - name: Find the latest stable TailRemote release
   ansible.builtin.uri:
-    url: https://api.github.com/repos/LewisOrton/tailremote/releases/latest
+    url: "{{ win_tailremote_release_url }}"
     timeout: 20
   delegate_to: localhost
   check_mode: false
