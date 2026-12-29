@@ -1,0 +1,9 @@
+---
+argument_specs:
+  main:
+    short_description: Install Windows security updates
+    options:
+      win_update_reboot:
+        type: bool
+        default: false
+        description: Restart Windows when an update or rename needs it.

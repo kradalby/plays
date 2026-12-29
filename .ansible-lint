@@ -12,3 +12,4 @@ enable_list:
   - no-log-password
   - no-prompting
   - no-same-owner
+  - role-argument-spec

@@ -1,0 +1,5 @@
+---
+argument_specs:
+  main:
+    short_description: Install TailRemote and keep Direct Network off
+    options: {}
