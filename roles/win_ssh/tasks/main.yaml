@@ -7,16 +7,8 @@
 
 - name: Check the effective login policy without rewriting a working SSH configuration
   ansible.windows.win_powershell:
+    path: login_policy.ps1
     error_action: stop
-    script: |
-      [CmdletBinding(SupportsShouldProcess)]
-      param()
-      $Ansible.Changed = $false
-      $config = & "$env:SystemRoot\System32\OpenSSH\sshd.exe" -T
-      if ($LASTEXITCODE -ne 0 -or $config -notcontains 'passwordauthentication no' -or
-          $config -notcontains 'pubkeyauthentication yes') {
-          throw 'Verify sshd configuration and key-only access locally before continuing.'
-      }
 
 - name: Restrict the Windows OpenSSH rule to the tailnet
   ansible.windows.win_firewall_rule:
