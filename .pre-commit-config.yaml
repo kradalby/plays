@@ -41,3 +41,10 @@ repos:
         entry: gitleaks git --pre-commit --staged --no-banner --redact
         language: system
         pass_filenames: false
+
+      - id: psscriptanalyzer
+        name: psscriptanalyzer
+        entry: pwsh -NoProfile -File tests/powershell/analyze.ps1
+        language: system
+        files: ^(roles/|PSScriptAnalyzerSettings\.psd1$)
+        pass_filenames: false

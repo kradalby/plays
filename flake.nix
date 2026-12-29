@@ -24,6 +24,12 @@
           treefmtExtra.settings.global.excludes = [ ".tack/*" ];
         };
         formatter = kn.formatter common;
+        # Published as zip files, one module each.
+        powershellModules = pkgs.runCommand "powershell-modules" { nativeBuildInputs = [ pkgs.unzip ]; } ''
+          mkdir $out
+          unzip -q ${inputs.psscriptanalyzer} -d $out/PSScriptAnalyzer
+          unzip -q ${inputs.pester} -d $out/Pester
+        '';
         check =
           name: tools: script:
           pkgs.runCommand "plays-${name}"
@@ -52,11 +58,13 @@
               gitleaks
               prek
               gnumake
+              powershell
               yamllint
             ]
             ++ [ formatter ];
           # A personal ansible.cfg would replace ours and its strict host key check.
           shellHook = ''
+            export PSModulePath=${powershellModules}
             export ANSIBLE_CONFIG="$(git rev-parse --show-toplevel)/ansible.cfg"
             unset ANSIBLE_HOST_KEY_CHECKING
           '';
@@ -68,6 +76,14 @@
             test "$(ansible windows --list-hosts | tail -n +2 | xargs)" = anders
           '';
           ansible-lint = check "ansible-lint" [ pkgs.ansible pkgs.ansible-lint ] "ansible-lint";
+          psscriptanalyzer = check "psscriptanalyzer" [ pkgs.powershell ] ''
+            export PSModulePath=${powershellModules}
+            pwsh -NoProfile -File tests/powershell/analyze.ps1
+          '';
+          pester = check "pester" [ pkgs.powershell ] ''
+            export PSModulePath=${powershellModules}
+            pwsh -NoProfile -Command 'Invoke-Pester tests/powershell -CI'
+          '';
           yamllint = check "yamllint" [ pkgs.yamllint ] "yamllint --strict .";
           # The sandbox has no Git history. The commit hook covers new commits.
           secrets = check "secrets" [ pkgs.gitleaks ] "gitleaks dir --no-banner --redact .";
